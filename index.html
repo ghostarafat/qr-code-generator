@@ -77,7 +77,6 @@
         max-width: 100%;
       }
 
-      #qrcode img,
       #qrcode canvas {
         width: 100% !important;
         height: auto !important;
@@ -91,16 +90,9 @@
         font-size: 14px;
         font-weight: bold;
         border-radius: 20px;
-        letter-spacing: 0.5px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
       }
 
-      /* Mobile */
       @media (max-width: 480px) {
-        h2 {
-          font-size: 20px;
-        }
-
         .btn-group {
           flex-direction: column;
         }
@@ -158,15 +150,41 @@
       }
 
       function downloadQR() {
-        const img = document.querySelector("#qrcode img");
+        const qrCanvas = document.querySelector("#qrcode canvas");
+        const label = document.getElementById("labelText").innerText;
 
-        if (!img) {
+        if (!qrCanvas) {
           alert("Generate QR first!");
           return;
         }
 
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        const padding = 20;
+        const labelHeight = label ? 40 : 0;
+
+        canvas.width = qrCanvas.width + padding * 2;
+        canvas.height = qrCanvas.height + padding * 2 + labelHeight;
+
+        // background
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // draw QR
+        ctx.drawImage(qrCanvas, padding, padding);
+
+        // draw label
+        if (label) {
+          ctx.fillStyle = "#667eea";
+          ctx.font = "bold 16px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(label, canvas.width / 2, qrCanvas.height + padding + 25);
+        }
+
+        // download
         const link = document.createElement("a");
-        link.href = img.src;
+        link.href = canvas.toDataURL("image/png");
         link.download = "qr-code.png";
         link.click();
       }
